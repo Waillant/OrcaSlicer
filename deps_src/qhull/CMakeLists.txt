@@ -17,7 +17,8 @@ add_library(qhull INTERFACE)
 if(Qhull_FOUND)
 
 message(STATUS "Using qhull from system.")
-if(SLIC3R_STATIC)
+# The deps build installs only the static library, which a SLIC3R_STATIC=OFF build links too.
+if(SLIC3R_STATIC OR NOT TARGET Qhull::qhull_r)
     slic3r_remap_configs("Qhull::qhullcpp;Qhull::qhullstatic_r" RelWithDebInfo Release)
     target_link_libraries(qhull INTERFACE Qhull::qhullcpp Qhull::qhullstatic_r)
 else()

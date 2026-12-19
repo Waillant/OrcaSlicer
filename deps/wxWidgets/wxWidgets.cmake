@@ -11,9 +11,30 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     set(_wx_toolkit "-DwxBUILD_TOOLKIT=gtk${_gtk_ver}")
     if (FLATPAK)
         set(_wx_debug_postfix "d")
-        set(_wx_shared -DwxBUILD_SHARED=ON -DBUILD_SHARED_LIBS:BOOL=ON)
     endif ()
 endif()
+# A shared wxWidgets does not install the shared libwebp it builds from its submodule, so it links
+# the system libwebp instead, as the Flatpak's wxWidgets does.
+set(_wx_webp -DwxUSE_LIBWEBP=builtin)
+if (DEP_WX_SHARED)
+    set(_wx_shared -DwxBUILD_SHARED=ON -DBUILD_SHARED_LIBS:BOOL=ON)
+    set(_wx_webp -DwxUSE_LIBWEBP=sys)
+endif ()
+
+# A build without network access (a distribution package) stages the source tree, with its
+# submodules, in the download directory beforehand.
+if (EXISTS "${DEP_DOWNLOAD_DIR}/wxWidgets/CMakeLists.txt")
+    set(_wx_source SOURCE_DIR "${DEP_DOWNLOAD_DIR}/wxWidgets")
+else ()
+    set(_wx_source
+        GIT_REPOSITORY "https://github.com/OrcaSlicer/Orca-deps-wxWidgets"
+        GIT_TAG 89844cb1f80b17a5916d5274cd88317cac3e2a3c
+        # A shallow clone fetches only the branch head, so checking out a pinned commit fails once the
+        # branch moves past it.
+        GIT_SHALLOW OFF
+        GIT_SUBMODULES 3rdparty/catch 3rdparty/pcre 3rdparty/libwebp
+    )
+endif ()
 
 if (MSVC)
     set(_wx_edge "-DwxUSE_WEBVIEW_EDGE=ON")
@@ -43,12 +64,7 @@ endif ()
 
 orcaslicer_add_cmake_project(
     wxWidgets
-    GIT_REPOSITORY "https://github.com/OrcaSlicer/Orca-deps-wxWidgets"
-    GIT_TAG 89844cb1f80b17a5916d5274cd88317cac3e2a3c
-    # A shallow clone fetches only the branch head, so checking out a pinned commit fails once the
-    # branch moves past it.
-    GIT_SHALLOW OFF
-    GIT_SUBMODULES 3rdparty/catch 3rdparty/pcre 3rdparty/libwebp
+    ${_wx_source}
     DEPENDS ${PNG_PKG} ${ZLIB_PKG} ${EXPAT_PKG} ${JPEG_PKG}
     CMAKE_ARGS
         -DwxBUILD_PRECOMP=${_wx_precomp}
@@ -75,7 +91,7 @@ orcaslicer_add_cmake_project(
         -DwxUSE_ZLIB=sys
         -DwxUSE_LIBJPEG=sys
         -DwxUSE_LIBTIFF=OFF
-        -DwxUSE_LIBWEBP=builtin
+        ${_wx_webp}
         -DwxUSE_EXPAT=sys
         ${_wx_expat_static}
         -DwxUSE_NANOSVG=OFF

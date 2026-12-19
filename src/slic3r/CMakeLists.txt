@@ -1160,11 +1160,11 @@ elseif (APPLE)
     target_link_libraries(libslic3r_gui "-weak_framework ScreenCaptureKit")
 endif()
 
-if (SLIC3R_STATIC)
-    # FIXME: This was previously exported by wx-config but the wxWidgets
-    # cmake build forgets this and the build fails in debug mode (or on raspberry release)
-    target_compile_definitions(libslic3r_gui PUBLIC -DwxDEBUG_LEVEL=0)
-endif()
+# FIXME: This was previously exported by wx-config but the wxWidgets
+# cmake build forgets this and the build fails in debug mode (or on raspberry release).
+# The deps build makes wxWidgets with wxBUILD_DEBUG_LEVEL=0, shared or static, so it has
+# no assert functions to link against either way.
+target_compile_definitions(libslic3r_gui PUBLIC -DwxDEBUG_LEVEL=0)
 
 if (SPNAV_LIB)
     target_link_libraries(libslic3r_gui ${SPNAV_LIB})

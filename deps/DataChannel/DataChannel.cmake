@@ -6,9 +6,10 @@
 # GitHub tag tarball does not include. The flatpak sandbox has no network
 # access during the build, so there the manifest itself clones the repo
 # (submodules and all) into the dependency download directory before the
-# sandbox closes. ExternalProject_Add is pointed at that existing checkout
-# instead of being given its own network-dependent download method.
-if (FLATPAK)
+# sandbox closes. A distribution package build stages it the same way.
+# ExternalProject_Add is pointed at that existing checkout instead of being
+# given its own network-dependent download method.
+if (FLATPAK OR EXISTS "${DEP_DOWNLOAD_DIR}/DataChannel/CMakeLists.txt")
     set(_datachannel_source
         SOURCE_DIR ${DEP_DOWNLOAD_DIR}/DataChannel
     )

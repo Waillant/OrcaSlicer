@@ -793,7 +793,9 @@ if(POLICY CMP0167)
   cmake_policy(SET CMP0167 NEW)
 endif()
 set(Boost_NO_SYSTEM_PATHS TRUE)
-find_package(Boost 1.83.0 REQUIRED COMPONENTS system filesystem thread log log_setup locale regex chrono atomic date_time iostreams program_options nowide)
+# No "system" component: Boost.System is header-only since 1.69, and Boost 1.89 removed its
+# stub library, so asking for it fails against a newer system Boost.
+find_package(Boost 1.83.0 REQUIRED COMPONENTS filesystem thread log log_setup locale regex chrono atomic date_time iostreams program_options nowide)
 
 # Find and configure Eigen3
 find_package(Eigen3 5.0.1 REQUIRED)
