@@ -28,6 +28,7 @@ ORCA_SYSTEM_DEPS="Boost;TBB;ZLIB;PNG;JPEG;EXPAT;GMP;MPFR"
 ORCA_DEP_ARCHIVES=(
 	"Eigen https://gitlab.com/libeigen/eigen/-/archive/5.0.1/eigen-5.0.1.zip"
 	"Cereal https://github.com/USCiLab/cereal/archive/refs/tags/v1.3.0.zip"
+	"Qhull https://github.com/qhull/qhull/archive/v8.0.2.zip"
 	"GLFW https://github.com/glfw/glfw/archive/refs/tags/3.4.zip"
 	"SLVS https://github.com/JacobStoren/SolveSpaceLib/archive/4d8704523e4bf212fadf5189f92484244f670fea.zip"
 	"CGAL https://github.com/CGAL/cgal/releases/download/v6.2.1/CGAL-6.2.1.zip"
@@ -165,6 +166,10 @@ src_unpack() {
 
 	local dl="${WORKDIR}/dl"
 
+	# EGIT_BRANCH names a branch of OrcaSlicer, and a single-branch clone looks for a pinned commit
+	# on it. Clone these repositories whole (mirror), which also fetches the commit itself.
+	local EGIT_BRANCH= EGIT_CLONE_TYPE=mirror
+
 	# The wxWidgets fork, with the submodules deps/wxWidgets/wxWidgets.cmake asks for.
 	local EGIT_SUBMODULES=( 3rdparty/catch 3rdparty/pcre 3rdparty/libwebp )
 	git-r3_fetch "${ORCA_WX_REPO}" "${ORCA_WX_COMMIT}" "${CATEGORY}/${PN}/wxWidgets"
@@ -212,6 +217,9 @@ src_configure() {
 		-DCMAKE_PREFIX_PATH="${deps}"
 		# Boost and TBB come from Gentoo, which ships them shared only.
 		-DSLIC3R_STATIC=OFF
+		# cmake.eclass turns BUILD_SHARED_LIBS on, which makes the libraries in deps_src/ (Clipper2,
+		# md4c, ...) shared. Nothing installs them: upstream links them into the binary.
+		-DBUILD_SHARED_LIBS=OFF
 		-DSLIC3R_FHS=ON
 		-DSLIC3R_GTK=3
 		-DBUILD_TESTS=OFF
